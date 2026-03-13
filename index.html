@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B-90 Tournament Player Auction</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Note: Save your B90 CUP background image as 'background.jpg' in the same folder -->
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">🏏 Cricket Auction</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#teams">Teams</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <header class="hero-section text-center py-5">
+        <div class="container">
+            <h1 class="display-4 fw-bold mb-3">B-90 Tournament Player Auction<h1>
+            <p class="lead mb-4">Bid for the best cricket players and build your dream team!</p>
+            
+            <!-- Player Search Bar -->
+            <div class="row justify-content-center mb-3">
+                <div class="col-md-6">
+                    <div class="input-group input-group-lg">
+                        <input type="number" id="playerSearchInput" class="form-control" placeholder="Enter Player ID (1-8)" min="1" max="8">
+                        <button class="btn btn-light" onclick="searchPlayerById()">
+                            <i class="bi bi-search"></i> Search Player
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <button id="startAuctionBtn" class="btn btn-primary btn-lg">Start Auction</button>
+        </div>
+    </header>
+
+    <!-- Auction Section -->
+    <section id="auctionSection" class="py-5 d-none">
+        <div class="container">
+            <!-- Auction Status -->
+            <div class="auction-status text-center mb-4">
+                <h3 class="mb-3">Current Player Auction</h3>
+                <div class="bid-status mt-3">
+                    <h4 id="currentBidDisplay">Current Bid: 0 Points</h4>
+                    <p id="currentTeamDisplay" class="text-muted">No bids yet</p>
+                </div>
+            </div>
+
+            <!-- Player Card -->
+            <div class="row justify-content-center mb-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="card player-card shadow-lg">
+                        <img id="playerImage" src="https://via.placeholder.com/400x400/667eea/ffffff?text=Player+Photo" class="card-img-top" alt="Player" onerror="this.src='https://via.placeholder.com/400x400/667eea/ffffff?text=No+Image'">
+                        <div class="card-body text-center">
+                            <h3 id="playerName" class="card-title">-</h3>
+                            <p class="player-id-badge mb-2"><small>Player ID: <span id="playerId">-</span></small></p>
+                            <span id="playerRole" class="badge bg-info mb-3">-</span>
+                            <p class="mb-2"><strong>Base Price:</strong> <span id="basePrice">0 Points</span></p>
+                            <p class="mb-3"><strong>Current Bid:</strong> <span id="currentBid" class="text-success fw-bold">0 Points</span></p>
+                            <div id="soldStatus" class="alert alert-success d-none"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Bid Buttons -->
+            <div class="row text-center mb-4">
+                <div class="col-md-4 mb-3">
+                    <button class="btn btn-team1 btn-lg w-100" onclick="placeBid(1)">
+                        <span class="team-name">Team 1 Bid</span>
+                    </button>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <button class="btn btn-team2 btn-lg w-100" onclick="placeBid(2)">
+                        <span class="team-name">Team 2 Bid</span>
+                    </button>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <button class="btn btn-team3 btn-lg w-100" onclick="placeBid(3)">
+                        <span class="team-name">Team 3 Bid</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sold/Unsold and Next Player Buttons -->
+            <div class="text-center">
+                <button id="soldBtn" class="btn btn-success btn-lg me-2" onclick="markAsSold()">
+                    <i class="bi bi-check-circle"></i> Sold
+                </button>
+                <button id="unsoldBtn" class="btn btn-warning btn-lg me-2" onclick="markAsUnsold()">
+                    <i class="bi bi-x-circle"></i> Unsold
+                </button>
+                <button id="nextPlayerBtn" class="btn btn-primary btn-lg" onclick="nextPlayer()">Next Player</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Teams Section -->
+    <section id="teams" class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-5">Team Budgets & Players</h2>
+            <div class="row">
+                <!-- Team 1 -->
+                <div class="col-md-4 mb-4">
+                    <div class="card team-card team1-card shadow">
+                        <div class="card-header text-center">
+                            <h4>Team 1</h4>
+                        </div>
+                        <div class="card-body">
+                            <p class="budget-display"><strong>Budget Remaining:</strong> <span id="team1Budget">10,000 Points</span></p>
+                            <h6 class="mt-3">Players:</h6>
+                            <ul id="team1Players" class="list-group">
+                                <li class="list-group-item text-muted">No players yet</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Team 2 -->
+                <div class="col-md-4 mb-4">
+                    <div class="card team-card team2-card shadow">
+                        <div class="card-header text-center">
+                            <h4>Team 2</h4>
+                        </div>
+                        <div class="card-body">
+                            <p class="budget-display"><strong>Budget Remaining:</strong> <span id="team2Budget">10,000 Points</span></p>
+                            <h6 class="mt-3">Players:</h6>
+                            <ul id="team2Players" class="list-group">
+                                <li class="list-group-item text-muted">No players yet</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Team 3 -->
+                <div class="col-md-4 mb-4">
+                    <div class="card team-card team3-card shadow">
+                        <div class="card-header text-center">
+                            <h4>Team 3</h4>
+                        </div>
+                        <div class="card-body">
+                            <p class="budget-display"><strong>Budget Remaining:</strong> <span id="team3Budget">10,000 Points</span></p>
+                            <h6 class="mt-3">Players:</h6>
+                            <ul id="team3Players" class="list-group">
+                                <li class="list-group-item text-muted">No players yet</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JavaScript -->
+    <script src="script.js"></script>
+    <!-- Database Integration -->
+    <script src="db_integration.js"></script>
+</body>
+</html>
